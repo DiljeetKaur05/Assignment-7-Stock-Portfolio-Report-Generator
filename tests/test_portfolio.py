@@ -26,3 +26,20 @@ def test_get_latest_price(requests_mock):
     )
 
     assert get_latest_price("AAPL", "test_key") == 204.29
+
+
+def test_calculate_portfolio():
+    from portfolio import calculate_portfolio
+
+    holding = {
+        "symbol": "AAPL",
+        "units": 10,
+        "cost": 100.0
+    }
+
+    result = calculate_portfolio(holding, 150.0)
+
+    assert result["book_value"] == 1000.0
+    assert result["market_value"] == 1500.0
+    assert result["gain_loss"] == 500.0
+    assert result["change"] == 0.5
