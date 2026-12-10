@@ -1,3 +1,6 @@
+import argparse
+import os
+
 import csv
 from portfolio import (
     read_portfolio,
@@ -39,3 +42,27 @@ def generate_report(source, target, api_key):
         rows.append(result)
 
     write_report(target, rows)
+
+
+def main(args=None):
+    parser = argparse.ArgumentParser(
+        description="Stock Portfolio Report Generator"
+    )
+
+    parser.add_argument("--source", required=True)
+    parser.add_argument("--target", required=True)
+
+    options = parser.parse_args(args)
+
+    api_key = os.getenv("ALPHA_VANTAGE_API_KEY")
+
+    if not api_key:
+        parser.error("ALPHA_VANTAGE_API_KEY is not set")
+
+    generate_report(options.source, options.target, api_key)
+
+    print("Portfolio report generated successfully.")
+
+
+if __name__ == "__main__":
+    main()
