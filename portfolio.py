@@ -1,4 +1,5 @@
 import csv
+import requests
 
 
 def read_portfolio(source):
@@ -15,3 +16,24 @@ def read_portfolio(source):
             })
 
     return holdings
+
+def get_latest_price(symbol, api_key):
+    url = "https://www.alphavantage.co/query"
+
+    params = {
+        "function": "GLOBAL_QUOTE",
+        "symbol": symbol,
+        "apikey": api_key
+    }
+
+    response = requests.get(url, params=params, timeout=10)
+    response.raise_for_status()
+    data = response.json()
+
+    quote = data.get("Global Quote", {})
+    price = quote.get("05. price")
+
+    if price is None:
+        return None
+
+    return float(price)
