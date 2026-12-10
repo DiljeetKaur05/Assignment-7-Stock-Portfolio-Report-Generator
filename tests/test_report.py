@@ -57,3 +57,23 @@ def test_invalid_symbol(tmp_path, requests_mock, capsys):
     assert len(rows) == 1
     assert rows[0]["symbol"] == "AAPL"
     assert "INVALID" in capsys.readouterr().out
+
+
+def test_cli(tmp_path, requests_mock, monkeypatch):
+    from report import main
+
+    source = tmp_path / "portfolio.csv"
+    target = tmp_path / "report.csv"
+
+    source.write_text("symbol,units,cost\nAAPL,10,100\n")
+
+    monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "test_key")
+
+    requests_mock.get(
+        "https://www.alphavantage.co/query",
+        json={"Global Quote": {"05. price": "150.0"}}
+    )
+
+    main(["--source", str(source), "--target", str(target)])
+
+    assert target.exists()
